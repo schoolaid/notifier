@@ -7,7 +7,12 @@ Every message that goes through the manager leaves exactly one row per dispatch 
 ```php
 interface DeliveryLogStore
 {
-    /** @param list<LogEntry> $entries  Persist in chunks; MUST NOT throw (log-and-continue). */
+    /**
+     * Persist one row per entry. Implementations MUST NOT throw —
+     * a logging failure must never turn a successful produce into an error.
+     *
+     * @param list<LogEntry> $entries
+     */
     public function record(array $entries): void;
 }
 

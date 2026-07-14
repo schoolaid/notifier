@@ -22,7 +22,7 @@ Today `schoolaid-admin` re-implements the notification payload shapes inside its
 | Audit logging of every produced message | Retry/backfill business logic (reads the log, app-specific) |
 | `Notifier::fake()` test helpers | Deciding *when* to notify |
 
-## Target API (spec)
+## Quick start
 
 ```php
 use SchoolAid\Notifier\Facades\Notifier;
@@ -50,4 +50,4 @@ Notifier::publishAsync($payload); // queued produce
 
 ## Documentation
 
-Everything lives in [`docs/`](docs/README.md). If you are an agent implementing this package, read [docs/README.md](docs/README.md) first — it tells you what to read for the task at hand.
+Everything lives in [`docs/`](docs/README.md). If you are an agent maintaining or extending this package, read [docs/README.md](docs/README.md) first — it tells you what to read for the task at hand.
