@@ -21,12 +21,12 @@ interface KafkaProducer
 
     public function isEnabled(): bool;
 
-    /** Counters since boot: produced, failed, flush_pending. For ops/debug endpoints. */
+    /** Counters since boot: produced, failed. For ops/debug endpoints. */
     public function metrics(): array;
 }
 ```
 
-Error reporting contract: `produce()` returning `false` (or messages still pending after `flush()`) is what the manager translates into `MessageResult::Failed`. The producer logs the underlying rdkafka error itself (Laravel log channel, `warning`).
+Error reporting contract: `produce()` returning `false` is what the manager translates into `MessageResult::Failed`. Messages still pending after `flush()` cannot be attributed to a specific payload, so the manager logs a warning with the pending count and the producer's delivery-report callback counts them in `metrics()['failed']` — they are NOT retroactively marked failed in results or audit rows.
 
 ## `Kafka\RdKafkaProducer`
 

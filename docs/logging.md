@@ -36,8 +36,8 @@ Writes to the `notification_logs` table (name from `notifier.logging.table`) in 
 | Column | Type | Notes |
 |---|---|---|
 | `id` | bigIncrements | |
-| `event_id` | uuid, index | Retried job attempts share it — dedupe key for readers |
-| `trace_id` | uuid, index | Groups one logical send |
+| `event_id` | string(64), index | Retried job attempts share it — dedupe key for readers |
+| `trace_id` | string(64), index | Groups one logical send |
 | `topic` | string, index | |
 | `partition_key` | string | |
 | `payload` | json | Exact produced JSON |

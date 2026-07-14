@@ -58,7 +58,7 @@ $b = NoteCreatedPayload::builder()
     ->pushUser(userId: int, language: string, devices: array)   // repeatable
     ->emailUser(userId: int, email: string)                      // repeatable
     ->attachment(filename: string, path: string, url: string)    // repeatable
-    ->metadata(userId: int, scheduledAt: ?string = null)         // author — required
+    ->metadata(userId: int, scheduledAt: ?string = null, createdAt: ?string = null)  // author — required
     ->traceId(string) ->eventId(string) ->timestamp(string)      // optional overrides
     ->onPriorityTopic(bool)                        // override important-based routing
     ->build(): NoteCreatedPayload;

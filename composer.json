@@ -1,0 +1,49 @@
+{
+  "name": "schoolaid/notifier",
+  "type": "library",
+  "description": "Producer SDK for the SchoolAid notification pipeline (Kafka)",
+  "keywords": ["laravel", "kafka", "notifications", "schoolaid"],
+  "license": "MIT",
+  "authors": [
+    { "name": "SchoolAid Development Team", "email": "dev@schoolaid.com" }
+  ],
+  "require": {
+    "php": "^8.2",
+    "laravel/framework": "^11.0|^12.0"
+  },
+  "require-dev": {
+    "orchestra/testbench": "^9.0|^10.0",
+    "pestphp/pest": "^3.0",
+    "pestphp/pest-plugin-laravel": "^3.0",
+    "opis/json-schema": "^2.3",
+    "laravel/pint": "^1.13",
+    "mockery/mockery": "^1.6"
+  },
+  "suggest": {
+    "ext-rdkafka": "Required to produce to Kafka when notifier.enabled is true"
+  },
+  "autoload": {
+    "psr-4": { "SchoolAid\\Notifier\\": "src/" }
+  },
+  "autoload-dev": {
+    "psr-4": { "SchoolAid\\Notifier\\Tests\\": "tests/" }
+  },
+  "extra": {
+    "laravel": {
+      "providers": ["SchoolAid\\Notifier\\NotifierServiceProvider"],
+      "aliases": { "Notifier": "SchoolAid\\Notifier\\Facades\\Notifier" }
+    }
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": { "pestphp/pest-plugin": true }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "scripts": {
+    "test": "pest",
+    "format": "pint"
+  }
+}

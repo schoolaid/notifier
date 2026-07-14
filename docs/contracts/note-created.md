@@ -14,7 +14,7 @@ Canonical schema: `schoolaid-notifications/docs/contracts/external/note-created/
 Topic choice is **not encoded in the payload** — the priority topic exists purely so urgent notes skip the normal topic's backlog (dedicated consumer group). The builder defaults to routing by `important` (matching schoolaid-admin's current behavior) and exposes an explicit override for the edge case of an important note that shouldn't jump the queue:
 
 ```php
-->important(true)                      // sets note.important AND routes to .priority
+->note(..., important: true)           // sets note.important AND routes to .priority
 ->onPriorityTopic(false)               // optional override of the routing only
 ```
 

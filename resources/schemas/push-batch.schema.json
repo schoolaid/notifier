@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schoolaid.app/schemas/notifications/push-batch.json",
+  "title": "PushBatchMessage",
+  "description": "Produced by the Go fan-out handler to notifications.push.batch, one message per user. Consumed by the push delivery worker (FCM).",
+  "type": "object",
+  "required": [
+    "event_id",
+    "trace_id",
+    "school_id",
+    "student_id",
+    "user_id",
+    "title",
+    "priority",
+    "devices",
+    "data"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "trace_id": {
+      "type": "string"
+    },
+    "note_id": {
+      "type": "integer"
+    },
+    "school_id": {
+      "type": "integer"
+    },
+    "student_id": {
+      "type": "integer"
+    },
+    "user_id": {
+      "type": "integer"
+    },
+    "title": {
+      "type": "string"
+    },
+    "body": {
+      "type": "string"
+    },
+    "image_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "high",
+        "normal"
+      ]
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "$comment": "Locally patched by schoolaid/notifier: note_id removed from required, pending the Go repo schema fix. See docs/contracts/push-batch.md (Open point)."
+}
