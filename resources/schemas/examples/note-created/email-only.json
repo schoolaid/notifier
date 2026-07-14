@@ -1,0 +1,38 @@
+{
+  "version": "1.0",
+  "event_type": "note.created",
+  "event_id": "2b3c4d5e-6f7a-8b9c-0d1e-2f3a4b5c6d7e",
+  "timestamp": "2026-07-13T11:00:00Z",
+  "note": {
+    "note_id": 4823,
+    "school_id": 12,
+    "title": "Monthly Newsletter",
+    "subject": "July Newsletter",
+    "from_name": "Principal Office",
+    "content": "<p>Here is our monthly newsletter with upcoming events.</p>",
+    "important": false,
+    "featured_image": "https://cdn.schoolaid.app/notes/4823/featured.jpg",
+    "signature": "Principal Office",
+    "channels": ["email"]
+  },
+  "recipient": {
+    "student_id": 7393,
+    "users": [],
+    "email_users": [
+      { "user_id": 503, "email": "family@example.com" }
+    ]
+  },
+  "attachments": [
+    {
+      "filename": "newsletter.pdf",
+      "path": "notes/4823/newsletter.pdf",
+      "url": "https://cdn.schoolaid.app/notes/4823/newsletter.pdf"
+    }
+  ],
+  "metadata": {
+    "trace_id": "req-3344ccdd",
+    "user_id": 503,
+    "created_at": "2026-07-13T11:00:00Z",
+    "scheduled_at": null
+  }
+}

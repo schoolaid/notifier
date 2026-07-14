@@ -1,0 +1,37 @@
+{
+  "version": "1.0",
+  "event_type": "note.created",
+  "event_id": "1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d",
+  "timestamp": "2026-07-13T09:15:00Z",
+  "note": {
+    "note_id": 4822,
+    "school_id": 12,
+    "title": "New Message",
+    "subject": "New Message",
+    "from_name": "Front Office",
+    "push_title": { "es": "Nuevo mensaje", "en": "New Message" },
+    "push_body": { "es": "Tienes un nuevo mensaje del profesor.", "en": "You have a new message from Teacher." },
+    "content": "<p>You have a new message from Teacher.</p>",
+    "important": false,
+    "featured_image": null,
+    "signature": null,
+    "channels": ["push"]
+  },
+  "recipient": {
+    "student_id": 7392,
+    "users": [
+      {
+        "user_id": 502,
+        "language": "en",
+        "devices": ["fcm-token-ghi789"]
+      }
+    ]
+  },
+  "attachments": [],
+  "metadata": {
+    "trace_id": "req-1122aabb",
+    "user_id": 502,
+    "created_at": "2026-07-13T09:15:00Z",
+    "scheduled_at": null
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "event_type": "note.created",
+  "event_id": "9c3e2f2a-1b7e-4c3a-9d2e-1a2b3c4d5e6f",
+  "timestamp": "2026-07-13T14:30:00Z",
+  "note": {
+    "note_id": 4821,
+    "school_id": 12,
+    "title": "Assignment Due Tomorrow",
+    "subject": "Assignment Due Tomorrow",
+    "from_name": "Ms. Rodriguez",
+    "push_title": { "es": "Tarea vence mañana", "en": "Assignment Due Tomorrow" },
+    "push_body": { "es": "Recordatorio: la tarea de Matemáticas vence mañana.", "en": "Reminder: Math homework is due tomorrow." },
+    "content": "<p>Reminder: <strong>Math homework</strong> is due tomorrow.</p>",
+    "important": true,
+    "featured_image": null,
+    "signature": "Ms. Rodriguez — 5th Grade",
+    "channels": ["push", "email"]
+  },
+  "recipient": {
+    "student_id": 7391,
+    "users": [
+      {
+        "user_id": 501,
+        "language": "es",
+        "devices": ["fcm-token-abc123", "fcm-token-def456"]
+      }
+    ],
+    "email_users": [
+      { "user_id": 501, "email": "parent@example.com" }
+    ]
+  },
+  "attachments": [],
+  "metadata": {
+    "trace_id": "req-9f8e7d6c",
+    "user_id": 501,
+    "created_at": "2026-07-13T14:30:00Z",
+    "scheduled_at": null
+  }
+}

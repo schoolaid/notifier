@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schoolaid.app/schemas/notifications/note-created.json",
+  "title": "NoteCreatedEvent",
+  "description": "Event published by Laravel when a note is created. Consumed by the Go notification service's fan-out handler.",
+  "type": "object",
+  "required": ["version", "event_type", "event_id", "timestamp", "note", "recipient", "attachments", "metadata"],
+  "properties": {
+    "version": { "type": "string", "description": "Schema version, e.g. \"1.0\". Declared but not yet enforced by consumers." },
+    "event_type": { "type": "string", "const": "note.created" },
+    "event_id": { "type": "string", "description": "Unique event identifier, used for idempotency." },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "note": {
+      "type": "object",
+      "required": ["note_id", "school_id", "title", "subject", "from_name", "content", "important", "channels"],
+      "properties": {
+        "note_id": { "type": "integer" },
+        "school_id": { "type": "integer" },
+        "title": { "type": "string" },
+        "subject": { "type": "string", "description": "Email subject. Falls back to title if empty." },
+        "from_name": { "type": "string" },
+        "push_title": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Localized push titles keyed by language code, e.g. {\"es\": \"...\", \"en\": \"...\"}."
+        },
+        "push_body": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Localized push bodies keyed by language code. Falls back to \"es\", then empty string."
+        },
+        "content": { "type": "string", "description": "Email HTML body." },
+        "important": { "type": "boolean", "description": "Drives downstream priority: true -> \"high\", false -> \"normal\"." },
+        "featured_image": { "type": ["string", "null"] },
+        "signature": { "type": ["string", "null"] },
+        "channels": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["push", "email"] },
+          "minItems": 1
+        }
+      }
+    },
+    "recipient": {
+      "type": "object",
+      "required": ["student_id", "users"],
+      "properties": {
+        "student_id": { "type": "integer" },
+        "users": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["user_id", "language", "devices"],
+            "properties": {
+              "user_id": { "type": "integer" },
+              "language": { "type": "string" },
+              "devices": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "email_users": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["user_id", "email"],
+            "properties": {
+              "user_id": { "type": "integer" },
+              "email": { "type": "string", "format": "email" }
+            }
+          }
+        }
+      }
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["filename", "path", "url"],
+        "properties": {
+          "filename": { "type": "string" },
+          "path": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["trace_id", "user_id", "created_at"],
+      "properties": {
+        "trace_id": { "type": "string" },
+        "user_id": { "type": "integer" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "scheduled_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schoolaid.app/schemas/notifications/email-batch.json",
+  "title": "EmailBatchMessage",
+  "description": "Produced by the Go fan-out handler to notifications.email.batch, one message per email recipient. Consumed by the email delivery worker (SMTP).",
+  "type": "object",
+  "required": [
+    "event_id",
+    "trace_id",
+    "school_id",
+    "student_id",
+    "user_id",
+    "email",
+    "subject",
+    "content",
+    "priority"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "trace_id": {
+      "type": "string"
+    },
+    "note_id": {
+      "type": "integer"
+    },
+    "school_id": {
+      "type": "integer"
+    },
+    "student_id": {
+      "type": "integer"
+    },
+    "user_id": {
+      "type": "integer"
+    },
+    "email": {
+      "type": "string",
+      "format": "email"
+    },
+    "from_name": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "featured_image": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signature": {
+      "type": "string"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "filename",
+          "url"
+        ],
+        "properties": {
+          "filename": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "priority": {
+      "type": "string",
+      "enum": [
+        "high",
+        "normal"
+      ]
+    }
+  },
+  "$comment": "Locally patched by schoolaid/notifier: note_id removed from required, pending the Go repo schema fix. See docs/contracts/email-batch.md (Open point)."
+}
