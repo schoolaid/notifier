@@ -15,10 +15,16 @@ final class NotifierServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
         if ($this->app->runningInConsole()) {
             $this->publishes([
                 __DIR__.'/../config/notifier.php' => config_path('notifier.php'),
             ], 'notifier-config');
+
+            $this->publishes([
+                __DIR__.'/../database/migrations' => database_path('migrations'),
+            ], 'notifier-migrations');
         }
     }
 }
