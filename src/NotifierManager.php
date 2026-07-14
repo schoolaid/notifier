@@ -35,7 +35,7 @@ final class NotifierManager
     /**
      * Inline produce of many payloads with a single flush.
      *
-     * @param list<Payload> $payloads
+     * @param  list<Payload>  $payloads
      */
     public function publishBatch(array $payloads): PublishResult
     {
@@ -45,7 +45,7 @@ final class NotifierManager
     /**
      * Queued produce via PublishNotificationJob. Outcome lands in the audit log.
      *
-     * @param Payload|list<Payload> $payloads
+     * @param  Payload|list<Payload>  $payloads
      */
     public function publishAsync(Payload|array $payloads, ?int $delaySeconds = null): void
     {
@@ -66,7 +66,7 @@ final class NotifierManager
     /**
      * Shared dispatch loop: used by publish, publishBatch and PublishNotificationJob.
      *
-     * @param list<Payload> $payloads
+     * @param  list<Payload>  $payloads
      */
     public function dispatch(array $payloads): PublishResult
     {
@@ -97,7 +97,7 @@ final class NotifierManager
                 status: $status->value,
                 error: $error,
                 schoolId: $this->extractSchoolId($payload),
-                occurredAt: (new DateTimeImmutable())->format(DATE_ATOM),
+                occurredAt: (new DateTimeImmutable)->format(DATE_ATOM),
             );
         }
 

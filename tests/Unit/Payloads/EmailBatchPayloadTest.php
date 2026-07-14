@@ -3,10 +3,11 @@
 declare(strict_types=1);
 
 use SchoolAid\Notifier\Exceptions\InvalidPayloadException;
+use SchoolAid\Notifier\Payloads\EmailBatch\EmailBatchBuilder;
 use SchoolAid\Notifier\Payloads\EmailBatch\EmailBatchPayload;
 use SchoolAid\Notifier\Payloads\Priority;
 
-function validEmailBuilder(): \SchoolAid\Notifier\Payloads\EmailBatch\EmailBatchBuilder
+function validEmailBuilder(): EmailBatchBuilder
 {
     return EmailBatchPayload::builder()
         ->schoolId(42)->studentId(456)->userId(12)

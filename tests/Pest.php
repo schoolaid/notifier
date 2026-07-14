@@ -1,15 +1,17 @@
 <?php
 
 declare(strict_types=1);
+use Opis\JsonSchema\Validator;
+use SchoolAid\Notifier\Tests\TestCase;
 
-uses(SchoolAid\Notifier\Tests\TestCase::class)->in('Feature');
+uses(TestCase::class)->in('Feature');
 
 function assertMatchesSchema(array $wire, string $schemaFile): void
 {
     $schema = json_decode((string) file_get_contents(__DIR__.'/../resources/schemas/'.$schemaFile));
     $data = json_decode(json_encode($wire, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 
-    $result = (new Opis\JsonSchema\Validator())->validate($data, $schema);
+    $result = (new Validator)->validate($data, $schema);
 
     expect($result->isValid())->toBeTrue(
         $result->isValid() ? '' : 'Schema violation: '.json_encode($result->error()?->args())

@@ -2,12 +2,14 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\AssertionFailedError;
+use SchoolAid\Notifier\Contracts\Payload;
 use SchoolAid\Notifier\Facades\Notifier;
 use SchoolAid\Notifier\Payloads\EmailBatch\EmailBatchPayload;
 use SchoolAid\Notifier\Payloads\PushBatch\PushBatchPayload;
 
-function fakePush(int $itemId = 1): \SchoolAid\Notifier\Contracts\Payload
+function fakePush(int $itemId = 1): Payload
 {
     return PushBatchPayload::builder()
         ->schoolId(42)->studentId(456)->userId(12)
@@ -61,11 +63,11 @@ it('fails assertPublished for a class that was never published', function () {
 });
 
 it('reports enabled and does not touch the queue', function () {
-    Illuminate\Support\Facades\Queue::fake();
+    Queue::fake();
     Notifier::fake();
 
     Notifier::publishAsync(fakePush());
 
     expect(Notifier::isEnabled())->toBeTrue();
-    Illuminate\Support\Facades\Queue::assertNothingPushed();
+    Queue::assertNothingPushed();
 });

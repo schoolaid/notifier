@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Queue;
+use SchoolAid\Notifier\Contracts\Payload;
 use SchoolAid\Notifier\Facades\Notifier;
 use SchoolAid\Notifier\Jobs\PublishNotificationJob;
 use SchoolAid\Notifier\NotifierManager;
@@ -10,7 +11,7 @@ use SchoolAid\Notifier\Payloads\PushBatch\PushBatchPayload;
 use SchoolAid\Notifier\Tests\Doubles\FakeKafkaProducer;
 use SchoolAid\Notifier\Tests\Doubles\FakeLogStore;
 
-function asyncPayload(): \SchoolAid\Notifier\Contracts\Payload
+function asyncPayload(): Payload
 {
     return PushBatchPayload::builder()
         ->schoolId(42)->studentId(456)->userId(12)
@@ -43,8 +44,8 @@ it('publishAsync accepts arrays and a delay', function () {
 });
 
 it('handle() runs the shared dispatch path', function () {
-    $producer = new FakeKafkaProducer();
-    $store = new FakeLogStore();
+    $producer = new FakeKafkaProducer;
+    $store = new FakeLogStore;
     $manager = new NotifierManager($producer, $store, app('config'));
 
     (new PublishNotificationJob([asyncPayload(), asyncPayload()]))->handle($manager);

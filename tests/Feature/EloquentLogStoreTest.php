@@ -30,7 +30,7 @@ it('creates the notification_logs table from the package migration', function ()
 });
 
 it('records entries as append-only rows', function () {
-    (new EloquentLogStore())->record([logEntry(), logEntry('evt-2', 'failed')]);
+    (new EloquentLogStore)->record([logEntry(), logEntry('evt-2', 'failed')]);
 
     $rows = NotificationLog::query()->orderBy('id')->get();
 
@@ -46,7 +46,7 @@ it('records entries as append-only rows', function () {
 it('does nothing when logging is disabled', function () {
     config()->set('notifier.logging.enabled', false);
 
-    (new EloquentLogStore())->record([logEntry()]);
+    (new EloquentLogStore)->record([logEntry()]);
 
     expect(NotificationLog::query()->count())->toBe(0);
 });
@@ -54,5 +54,5 @@ it('does nothing when logging is disabled', function () {
 it('never throws, even when the table is missing', function () {
     Schema::drop('notification_logs');
 
-    (new EloquentLogStore())->record([logEntry()]);
+    (new EloquentLogStore)->record([logEntry()]);
 })->throwsNoExceptions();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAid\Notifier\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use SchoolAid\Notifier\NotifierManager;
 use SchoolAid\Notifier\Testing\NotifierFake;
 
 /**
@@ -19,7 +20,7 @@ use SchoolAid\Notifier\Testing\NotifierFake;
  * @method static void assertPublishedSync(string $class)
  * @method static void assertPublishedAsync(string $class)
  *
- * @see \SchoolAid\Notifier\NotifierManager
+ * @see NotifierManager
  */
 class Notifier extends Facade
 {
@@ -30,7 +31,7 @@ class Notifier extends Facade
 
     public static function fake(): NotifierFake
     {
-        static::swap($fake = new NotifierFake());
+        static::swap($fake = new NotifierFake);
 
         return $fake;
     }

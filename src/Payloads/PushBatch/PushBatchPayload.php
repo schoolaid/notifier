@@ -12,8 +12,8 @@ final readonly class PushBatchPayload implements Payload
     /**
      * @internal Use PushBatchPayload::builder().
      *
-     * @param list<string> $devices
-     * @param array<string, string> $data
+     * @param  list<string>  $devices
+     * @param  array<string, string>  $data
      */
     public function __construct(
         public string $eventId,
@@ -32,7 +32,7 @@ final readonly class PushBatchPayload implements Payload
 
     public static function builder(): PushBatchBuilder
     {
-        return new PushBatchBuilder();
+        return new PushBatchBuilder;
     }
 
     public function topicKey(): string

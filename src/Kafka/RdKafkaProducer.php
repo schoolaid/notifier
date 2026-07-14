@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace SchoolAid\Notifier\Kafka;
 
 use Illuminate\Support\Facades\Log;
+use RdKafka\Conf;
+use RdKafka\Producer;
+use RdKafka\ProducerTopic;
 use SchoolAid\Notifier\Contracts\KafkaProducer;
 use SchoolAid\Notifier\Exceptions\MissingRdKafkaException;
 use Throwable;
 
 final class RdKafkaProducer implements KafkaProducer
 {
-    private ?\RdKafka\Producer $producer = null;
+    private ?Producer $producer = null;
 
-    /** @var array<string, \RdKafka\ProducerTopic> */
+    /** @var array<string, ProducerTopic> */
     private array $topics = [];
 
     private int $produced = 0;
@@ -66,7 +69,7 @@ final class RdKafkaProducer implements KafkaProducer
         return ['produced' => $this->produced, 'failed' => $this->failed];
     }
 
-    private function connect(): \RdKafka\Producer
+    private function connect(): Producer
     {
         if ($this->producer !== null) {
             return $this->producer;
@@ -76,7 +79,7 @@ final class RdKafkaProducer implements KafkaProducer
             throw MissingRdKafkaException::create();
         }
 
-        $conf = new \RdKafka\Conf();
+        $conf = new Conf;
         $conf->set('metadata.broker.list', (string) ($this->config['brokers'] ?? 'localhost:9092'));
 
         foreach (($this->config['producer'] ?? []) as $key => $value) {
@@ -93,6 +96,6 @@ final class RdKafkaProducer implements KafkaProducer
             }
         });
 
-        return $this->producer = new \RdKafka\Producer($conf);
+        return $this->producer = new Producer($conf);
     }
 }

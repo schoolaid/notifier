@@ -12,7 +12,7 @@ interface DeliveryLogStore
      * Persist one row per entry. Implementations MUST NOT throw —
      * a logging failure must never turn a successful produce into an error.
      *
-     * @param list<LogEntry> $entries
+     * @param  list<LogEntry>  $entries
      */
     public function record(array $entries): void;
 }

@@ -12,7 +12,7 @@ final readonly class EmailBatchPayload implements Payload
     /**
      * @internal Use EmailBatchPayload::builder().
      *
-     * @param list<array{filename: string, url: string}> $attachments
+     * @param  list<array{filename: string, url: string}>  $attachments
      */
     public function __construct(
         public string $eventId,
@@ -33,7 +33,7 @@ final readonly class EmailBatchPayload implements Payload
 
     public static function builder(): EmailBatchBuilder
     {
-        return new EmailBatchBuilder();
+        return new EmailBatchBuilder;
     }
 
     public function topicKey(): string

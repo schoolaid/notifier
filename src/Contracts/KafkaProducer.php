@@ -11,7 +11,7 @@ interface KafkaProducer
      * MUST NOT throw for broker/enqueue errors; MAY throw MissingRdKafkaException
      * on first call if the extension is absent while the producer is enabled.
      *
-     * @param array<string, string> $headers
+     * @param  array<string, string>  $headers
      */
     public function produce(string $topic, string $key, string $json, array $headers): bool;
 

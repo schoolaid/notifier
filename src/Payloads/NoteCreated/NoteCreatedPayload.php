@@ -11,12 +11,12 @@ final readonly class NoteCreatedPayload implements Payload
     /**
      * @internal Use NoteCreatedPayload::builder().
      *
-     * @param array<string, string>|null $pushTitle
-     * @param array<string, string>|null $pushBody
-     * @param list<string> $channels
-     * @param list<PushUser> $users
-     * @param list<EmailUser> $emailUsers
-     * @param list<Attachment> $attachments
+     * @param  array<string, string>|null  $pushTitle
+     * @param  array<string, string>|null  $pushBody
+     * @param  list<string>  $channels
+     * @param  list<PushUser>  $users
+     * @param  list<EmailUser>  $emailUsers
+     * @param  list<Attachment>  $attachments
      */
     public function __construct(
         public string $eventId,
@@ -46,7 +46,7 @@ final readonly class NoteCreatedPayload implements Payload
 
     public static function builder(): NoteCreatedBuilder
     {
-        return new NoteCreatedBuilder();
+        return new NoteCreatedBuilder;
     }
 
     public function topicKey(): string

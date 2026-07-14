@@ -20,7 +20,7 @@ final class NotifierServiceProvider extends ServiceProvider
         $this->app->singleton(KafkaProducer::class, function ($app): KafkaProducer {
             return $app['config']->get('notifier.enabled') === true
                 ? new RdKafkaProducer((array) $app['config']->get('notifier'))
-                : new NullProducer();
+                : new NullProducer;
         });
 
         $this->app->singleton(DeliveryLogStore::class, EloquentLogStore::class);

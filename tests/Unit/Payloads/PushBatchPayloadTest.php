@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 use SchoolAid\Notifier\Exceptions\InvalidPayloadException;
 use SchoolAid\Notifier\Payloads\Priority;
+use SchoolAid\Notifier\Payloads\PushBatch\PushBatchBuilder;
 use SchoolAid\Notifier\Payloads\PushBatch\PushBatchPayload;
 
-function validPushBuilder(): \SchoolAid\Notifier\Payloads\PushBatch\PushBatchBuilder
+function validPushBuilder(): PushBatchBuilder
 {
     return PushBatchPayload::builder()
         ->schoolId(42)->studentId(456)->userId(12)

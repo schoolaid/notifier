@@ -97,7 +97,7 @@ final class NotifierFake
     }
 
     /**
-     * @param list<Payload> $payloads
+     * @param  list<Payload>  $payloads
      */
     private function record(array $payloads, string $mode): PublishResult
     {

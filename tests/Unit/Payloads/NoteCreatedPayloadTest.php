@@ -3,9 +3,10 @@
 declare(strict_types=1);
 
 use SchoolAid\Notifier\Exceptions\InvalidPayloadException;
+use SchoolAid\Notifier\Payloads\NoteCreated\NoteCreatedBuilder;
 use SchoolAid\Notifier\Payloads\NoteCreated\NoteCreatedPayload;
 
-function validNoteBuilder(): \SchoolAid\Notifier\Payloads\NoteCreated\NoteCreatedBuilder
+function validNoteBuilder(): NoteCreatedBuilder
 {
     return NoteCreatedPayload::builder()
         ->note(noteId: 4821, schoolId: 12, title: 'Field trip', fromName: 'Ms. Rodriguez', content: '<p>Details</p>')

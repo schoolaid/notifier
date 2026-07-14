@@ -87,8 +87,8 @@ final class NoteCreatedBuilder
     }
 
     /**
-     * @param array<string, string>|null $title
-     * @param array<string, string>|null $body
+     * @param  array<string, string>|null  $title
+     * @param  array<string, string>|null  $body
      */
     public function pushText(?array $title = null, ?array $body = null): self
     {
@@ -260,7 +260,7 @@ final class NoteCreatedBuilder
             throw new InvalidPayloadException($errors);
         }
 
-        $now = (new DateTimeImmutable())->format(DATE_ATOM);
+        $now = (new DateTimeImmutable)->format(DATE_ATOM);
 
         return new NoteCreatedPayload(
             eventId: $this->eventId ?? Str::uuid()->toString(),

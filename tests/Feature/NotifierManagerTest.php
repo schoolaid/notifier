@@ -2,15 +2,16 @@
 
 declare(strict_types=1);
 
-use SchoolAid\Notifier\Contracts\DeliveryLogStore;
 use SchoolAid\Notifier\Contracts\KafkaProducer;
+use SchoolAid\Notifier\Contracts\Payload;
+use SchoolAid\Notifier\Facades\Notifier;
 use SchoolAid\Notifier\Kafka\NullProducer;
 use SchoolAid\Notifier\NotifierManager;
 use SchoolAid\Notifier\Payloads\PushBatch\PushBatchPayload;
 use SchoolAid\Notifier\Tests\Doubles\FakeKafkaProducer;
 use SchoolAid\Notifier\Tests\Doubles\FakeLogStore;
 
-function pushPayload(int $userId = 12): \SchoolAid\Notifier\Contracts\Payload
+function pushPayload(int $userId = 12): Payload
 {
     return PushBatchPayload::builder()
         ->schoolId(42)->studentId(456)->userId($userId)
@@ -22,15 +23,15 @@ function pushPayload(int $userId = 12): \SchoolAid\Notifier\Contracts\Payload
 function makeManager(?FakeKafkaProducer $producer = null, ?FakeLogStore $store = null): NotifierManager
 {
     return new NotifierManager(
-        $producer ?? new FakeKafkaProducer(),
-        $store ?? new FakeLogStore(),
+        $producer ?? new FakeKafkaProducer,
+        $store ?? new FakeLogStore,
         app('config'),
     );
 }
 
 it('publishes one payload: resolves topic, produces, flushes once, logs published', function () {
-    $producer = new FakeKafkaProducer();
-    $store = new FakeLogStore();
+    $producer = new FakeKafkaProducer;
+    $store = new FakeLogStore;
     $payload = pushPayload();
 
     $result = makeManager($producer, $store)->publish($payload);
@@ -49,7 +50,7 @@ it('publishes one payload: resolves topic, produces, flushes once, logs publishe
 });
 
 it('publishBatch flushes once for many payloads and preserves order', function () {
-    $producer = new FakeKafkaProducer();
+    $producer = new FakeKafkaProducer;
 
     $result = makeManager($producer)->publishBatch([pushPayload(1), pushPayload(2), pushPayload(3)]);
 
@@ -60,9 +61,9 @@ it('publishBatch flushes once for many payloads and preserves order', function (
 });
 
 it('isolates per-message failures without aborting the batch', function () {
-    $producer = new FakeKafkaProducer();
+    $producer = new FakeKafkaProducer;
     $producer->failKeys = ['456-2'];
-    $store = new FakeLogStore();
+    $store = new FakeLogStore;
 
     $result = makeManager($producer, $store)->publishBatch([pushPayload(1), pushPayload(2), pushPayload(3)]);
 
@@ -75,9 +76,9 @@ it('isolates per-message failures without aborting the batch', function () {
 });
 
 it('skips every message when the producer is disabled, still logging them', function () {
-    $producer = new FakeKafkaProducer();
+    $producer = new FakeKafkaProducer;
     $producer->enabled = false;
-    $store = new FakeLogStore();
+    $store = new FakeLogStore;
 
     $result = makeManager($producer, $store)->publishBatch([pushPayload(1), pushPayload(2)]);
 
@@ -102,5 +103,5 @@ it('binds NullProducer and the manager singleton when disabled (default)', funct
 });
 
 it('resolves the manager through the facade', function () {
-    expect(SchoolAid\Notifier\Facades\Notifier::isEnabled())->toBeFalse();
+    expect(Notifier::isEnabled())->toBeFalse();
 });
