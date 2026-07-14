@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace SchoolAid\Notifier;
 
 use DateTimeImmutable;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Log;
 use LogicException;
 use SchoolAid\Notifier\Contracts\DeliveryLogStore;
 use SchoolAid\Notifier\Contracts\KafkaProducer;
 use SchoolAid\Notifier\Contracts\Payload;
+use SchoolAid\Notifier\Jobs\PublishNotificationJob;
 use SchoolAid\Notifier\Logging\LogEntry;
 use SchoolAid\Notifier\Results\MessageResult;
 use SchoolAid\Notifier\Results\MessageStatus;
@@ -38,6 +40,22 @@ final class NotifierManager
     public function publishBatch(array $payloads): PublishResult
     {
         return $this->dispatch($payloads);
+    }
+
+    /**
+     * Queued produce via PublishNotificationJob. Outcome lands in the audit log.
+     *
+     * @param Payload|list<Payload> $payloads
+     */
+    public function publishAsync(Payload|array $payloads, ?int $delaySeconds = null): void
+    {
+        $job = new PublishNotificationJob(is_array($payloads) ? array_values($payloads) : [$payloads]);
+
+        if ($delaySeconds !== null && $delaySeconds > 0) {
+            $job->delay($delaySeconds);
+        }
+
+        app(Dispatcher::class)->dispatch($job);
     }
 
     public function isEnabled(): bool
