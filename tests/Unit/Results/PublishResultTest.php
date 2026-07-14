@@ -47,3 +47,10 @@ it('reports wasSkipped only when every message was skipped', function () {
         ->and($mixed->wasSkipped())->toBeFalse()
         ->and($empty->wasSkipped())->toBeFalse();
 });
+
+it('allPublished is vacuously true and wasSkipped false for an empty result', function () {
+    $r = new PublishResult([]);
+
+    expect($r->allPublished())->toBeTrue()
+        ->and($r->wasSkipped())->toBeFalse();
+});

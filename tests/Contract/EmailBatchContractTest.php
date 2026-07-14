@@ -29,3 +29,7 @@ it('a minimal no-student payload without note_id validates against the patched s
     expect($wire)->not->toHaveKey('note_id');
     assertMatchesSchema($wire, 'email-batch.schema.json');
 });
+
+it('pins the contract version', function () {
+    expect(EmailBatchPayload::contractVersion())->toBe('1.0');
+});

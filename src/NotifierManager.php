@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Support\Facades\Log;
+use JsonException;
 use LogicException;
 use SchoolAid\Notifier\Contracts\DeliveryLogStore;
 use SchoolAid\Notifier\Contracts\KafkaProducer;
@@ -76,7 +77,29 @@ final class NotifierManager
 
         foreach ($payloads as $payload) {
             $topic = $this->resolveTopic($payload->topicKey());
-            $json = json_encode($payload->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            try {
+                $json = json_encode(
+                    $payload->toArray(),
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR
+                );
+            } catch (JsonException $e) {
+                $error = 'payload could not be JSON-encoded: '.$e->getMessage();
+                $results[] = new MessageResult($payload, $topic, MessageStatus::Failed, $error);
+                $entries[] = new LogEntry(
+                    eventId: $payload->eventId(),
+                    traceId: $payload->traceId(),
+                    topic: $topic,
+                    partitionKey: $payload->key(),
+                    payloadJson: '{}',
+                    status: MessageStatus::Failed->value,
+                    error: $error,
+                    schoolId: $this->extractSchoolId($payload),
+                    occurredAt: (new DateTimeImmutable)->format(DATE_ATOM),
+                );
+
+                continue;
+            }
 
             if (! $enabled) {
                 $status = MessageStatus::Skipped;

@@ -29,3 +29,7 @@ it('a minimal payload without note_id validates against the patched schema', fun
     expect($wire)->not->toHaveKey('note_id');
     assertMatchesSchema($wire, 'push-batch.schema.json');
 });
+
+it('pins the contract version', function () {
+    expect(PushBatchPayload::contractVersion())->toBe('1.0');
+});

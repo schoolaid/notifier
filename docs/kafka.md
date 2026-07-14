@@ -21,7 +21,7 @@ interface KafkaProducer
 
     public function isEnabled(): bool;
 
-    /** Counters since boot: produced, failed, flush_pending. For ops/debug endpoints. */
+    /** Counters since boot: produced, failed. For ops/debug endpoints. */
     public function metrics(): array;
 }
 ```

@@ -9,6 +9,7 @@ final readonly class PublishResult
     /** @param list<MessageResult> $messages */
     public function __construct(public array $messages) {}
 
+    /** True when no message failed or was skipped. Vacuously true for an empty dispatch. */
     public function allPublished(): bool
     {
         return $this->failed() === [] && $this->skipped() === [];

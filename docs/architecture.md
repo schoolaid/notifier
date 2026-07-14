@@ -78,7 +78,7 @@ Notifier::publish($payload)            Notifier::publishAsync($payload, delay?)
                     │    KafkaProducer::produce(topic, key, json, headers)
                     │    DeliveryLogStore::record(entry)   ← success AND failure
                     ▼
-                 PublishResult { succeeded[], failed[], skipped[] }
+                 PublishResult { published[], failed[], skipped[] }
 ```
 
 - `publish()` replaces admin's `SyncKafkaMessage` inline path (used when the audit row must exist before the HTTP response returns).

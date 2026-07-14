@@ -89,6 +89,27 @@ it('skips every message when the producer is disabled, still logging them', func
         ->and($store->entries[0]->status)->toBe('skipped');
 });
 
+it('records a Failed result when a payload cannot be JSON-encoded, without aborting the batch', function () {
+    $producer = new FakeKafkaProducer;
+    $store = new FakeLogStore;
+
+    $bad = PushBatchPayload::builder()
+        ->schoolId(42)->studentId(456)->userId(99)
+        ->title("bad \xB1\x31 utf8")->devices(['d'])
+        ->notificationType('x')->itemId(1)
+        ->build();
+
+    $result = makeManager($producer, $store)->publishBatch([pushPayload(1), $bad, pushPayload(3)]);
+
+    expect($result->published())->toHaveCount(2)
+        ->and($result->failed())->toHaveCount(1)
+        ->and($result->failed()[0]->error)->toContain('JSON-encoded')
+        ->and($producer->messages)->toHaveCount(2)
+        ->and($producer->flushes)->toBe(1)
+        ->and($store->entries)->toHaveCount(3)
+        ->and($store->entries[1]->status)->toBe('failed');
+});
+
 it('throws LogicException for an unconfigured topic key', function () {
     config()->set('notifier.topics', []);
 

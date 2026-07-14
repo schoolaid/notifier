@@ -59,6 +59,7 @@ Fake behavior details:
 - `publishAsync` records immediately (no queue interaction) tagged as async.
 - `isEnabled()` returns `true` on the fake — faking means "pretend infrastructure works".
 - Payloads are still **fully validated** by their builders before reaching the fake; `fake()` never relaxes the contract.
+- `Notifier::fake()` swaps the `'schoolaid.notifier'` container binding, which `NotifierManager::class` aliases — so `app(NotifierManager::class)` returns the fake, which does NOT share a type with the manager. Code exercised under a fake must go through the `Notifier` facade (or resolve `'schoolaid.notifier'`), never constructor-inject the concrete `NotifierManager`; and pair `Notifier::fake()` with `Queue::fake()` when queued jobs may run synchronously.
 
 ## What the package does NOT test
 
