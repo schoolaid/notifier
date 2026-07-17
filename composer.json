@@ -4,9 +4,14 @@
   "description": "Producer SDK for the SchoolAid notification pipeline (Kafka)",
   "keywords": ["laravel", "kafka", "notifications", "schoolaid"],
   "license": "MIT",
+  "homepage": "https://github.com/schoolaid/notifier",
   "authors": [
-    { "name": "SchoolAid Development Team", "email": "dev@schoolaid.com" }
+    { "name": "SchoolAid Development Team", "email": "dev@schoolaid.app" }
   ],
+  "support": {
+    "issues": "https://github.com/schoolaid/notifier/issues",
+    "source": "https://github.com/schoolaid/notifier"
+  },
   "require": {
     "php": "^8.2",
     "laravel/framework": "^11.0|^12.0"
