@@ -60,7 +60,7 @@ Notifier::publishAsync($payload); // queued produce
 ## Requirements
 
 - PHP `^8.2`
-- Laravel `^11.0 | ^12.0`
+- Laravel `^11.0 | ^12.0 | ^13.0`
 - `ext-rdkafka` at runtime when Kafka is enabled (suggested dependency, checked lazily)
 
 ## Documentation
