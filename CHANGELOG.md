@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+### Changed
+- Published as `schoolaid/notifier`. 0.1.0 was published as `evtray/notifier`; the PHP namespace (`SchoolAid\Notifier\`), the `notifier` config key, the publish tags, the migration file name and the queued job class are unchanged. Remove `evtray/notifier` when you require this package; `composer.json` now declares a conflict with it so both can't be installed together.
+
 ### Added
 - Laravel 13 support (`laravel/framework` `^11.0|^12.0|^13.0`); dev: testbench 11, Pest 4. CI matrix: Laravel 12 on PHP 8.2-8.4 and 13 on PHP 8.3-8.4. Laravel 11 is still allowed but no longer tested: Composer's advisory filter blocks every 11.x release.
 

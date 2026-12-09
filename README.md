@@ -2,7 +2,7 @@
 
 Laravel producer SDK for the SchoolAid notification pipeline. Apps build **immutable, validated payload DTOs** and the package handles serialization, Kafka production, and audit logging. It is the single owner of the producer-side contract consumed by the `schoolaid-notifications` Go service.
 
-> **Status: 0.1.0, pre-1.0.** The payload contract may still change in minor versions. `docs/` remains the normative spec; code and contract tests are the source of truth where they overlap.
+> **Status: 0.1.1, pre-1.0.** The payload contract may still change in minor versions. `docs/` remains the normative spec; code and contract tests are the source of truth where they overlap.
 
 ## Why this package exists
 
