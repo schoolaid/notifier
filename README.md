@@ -1,15 +1,15 @@
 # schoolaid/notifier
 
-Laravel producer SDK for the SchoolAid notification pipeline. Apps build **immutable, validated payload DTOs** and the package handles serialization, Kafka production, and audit logging. It is the single owner of the producer-side contract consumed by the [schoolaid-notifications](https://github.com/schoolaid/schoolaid-notifications) Go service.
+Laravel producer SDK for the SchoolAid notification pipeline. Apps build **immutable, validated payload DTOs** and the package handles serialization, Kafka production, and audit logging. It is the single owner of the producer-side contract consumed by the `schoolaid-notifications` Go service.
 
-> **Status: implemented (pre-release).** `docs/` remains the normative spec; code and contract tests are the source of truth where they overlap.
+> **Status: 0.1.1, pre-1.0.** The payload contract may still change in minor versions. `docs/` remains the normative spec; code and contract tests are the source of truth where they overlap.
 
 ## Why this package exists
 
 Today `schoolaid-admin` re-implements the notification payload shapes inside its message classes (`toKafka()` methods), which makes the contract implicit, undocumented drift-prone, and impossible to share. This package makes the contract explicit so that:
 
 - **marketaid** can send notifications without re-implementing anything.
-- **schoolaid-admin** can migrate off its bespoke Kafka plumbing (see [docs/migration/schoolaid-admin.md](docs/migration/schoolaid-admin.md)).
+- **schoolaid-admin** can migrate off its bespoke Kafka plumbing.
 - The payload shape is validated at build time and contract-tested against the Go service's JSON Schemas.
 
 ## What it does / does not do
@@ -22,7 +22,22 @@ Today `schoolaid-admin` re-implements the notification payload shapes inside its
 | Audit logging of every produced message | Retry/backfill business logic (reads the log, app-specific) |
 | `Notifier::fake()` test helpers | Deciding *when* to notify |
 
-## Target API (spec)
+## Installation
+
+```bash
+composer require schoolaid/notifier
+```
+
+The service provider and the `Notifier` facade are registered automatically via package discovery. The `notification_logs` migration is loaded from the package, so `php artisan migrate` is enough — publish it only if you need to edit it:
+
+```bash
+php artisan vendor:publish --tag=notifier-config      # config/notifier.php
+php artisan vendor:publish --tag=notifier-migrations  # optional, to customize the table
+```
+
+Kafka production stays off until you set `NOTIFIER_ENABLED=true`; while disabled, payloads are still built and validated but go to a `NullProducer`. See [docs/configuration.md](docs/configuration.md).
+
+## Quick start
 
 ```php
 use SchoolAid\Notifier\Facades\Notifier;
@@ -45,9 +60,9 @@ Notifier::publishAsync($payload); // queued produce
 ## Requirements
 
 - PHP `^8.2`
-- Laravel `^12.0`
+- Laravel `^11.0 | ^12.0 | ^13.0`
 - `ext-rdkafka` at runtime when Kafka is enabled (suggested dependency, checked lazily)
 
 ## Documentation
 
-Everything lives in [`docs/`](docs/README.md). If you are an agent implementing this package, read [docs/README.md](docs/README.md) first — it tells you what to read for the task at hand.
+Everything lives in [`docs/`](docs/README.md). If you are an agent maintaining or extending this package, read [docs/README.md](docs/README.md) first — it tells you what to read for the task at hand.

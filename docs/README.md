@@ -1,17 +1,17 @@
 # schoolaid/notifier — Documentation Map
 
-This folder is the **implementation spec** for the package. The package does not exist yet; agents implement from these docs. Read this page first, then only the docs your task needs.
+This folder is the **normative documentation** for the package. The package is implemented; agents extend and maintain it from these docs. Read this page first, then only the docs your task needs.
 
 ## Reading guide by task
 
 | Your task | Read |
 |---|---|
 | Understand the big picture | [architecture.md](architecture.md) |
-| Implement payload DTOs / builders | [api/payloads.md](api/payloads.md) + the relevant [contracts/](contracts/README.md) doc |
-| Implement the manager / facade / job | [api/notifier.md](api/notifier.md) |
-| Implement the Kafka producer | [kafka.md](kafka.md) |
-| Implement audit logging | [logging.md](logging.md) |
-| Implement `config/notifier.php` | [configuration.md](configuration.md) |
+| Extend payload DTOs / builders | [api/payloads.md](api/payloads.md) + the relevant [contracts/](contracts/README.md) doc |
+| Extend the manager / facade / job | [api/notifier.md](api/notifier.md) |
+| Extend the Kafka producer | [kafka.md](kafka.md) |
+| Extend audit logging | [logging.md](logging.md) |
+| Change `config/notifier.php` | [configuration.md](configuration.md) |
 | Write tests / `Notifier::fake()` | [testing.md](testing.md) |
 | Migrate schoolaid-admin | [migration/schoolaid-admin.md](migration/schoolaid-admin.md) |
 
@@ -44,6 +44,6 @@ This folder is the **implementation spec** for the package. The package does not
 
 ## Doc conventions
 
-- These docs are a **spec**, so unlike schoolaid-admin's docs (which point at code as the source of truth), field tables and signatures here are normative — implement exactly what is written. Once code exists, code + contract tests become the source of truth and these docs should be trimmed to pointers where they would otherwise drift.
+- Code + contract tests are the source of truth where they overlap with these docs. What these docs carry beyond that: design rationale (why a rule exists) and producer-side rules the code itself can't express (e.g. conventions callers must follow that aren't enforceable by a type system). When a doc and the code disagree, fix whichever is wrong — don't let them drift apart.
 - Open questions are marked **"Open point"** with the concrete step needed to close them. Do not silently resolve one — surface it in your PR.
 - Wire-format field names are `snake_case`; PHP API names are `camelCase`.

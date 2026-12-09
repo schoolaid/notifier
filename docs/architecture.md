@@ -35,6 +35,7 @@ schoolaid/notifier
     │   └── NullProducer.php            # bound when notifier.enabled = false
     ├── Jobs/PublishNotificationJob.php # queued path
     ├── Logging/
+    │   ├── LogEntry.php                # value object passed to the store
     │   ├── NotificationLog.php         # Eloquent model (default store)
     │   └── EloquentLogStore.php
     ├── Results/
@@ -74,9 +75,13 @@ Notifier::publish($payload)            Notifier::publishAsync($payload, delay?)
   │                                      ▼ (queue: notifications, tries: 3)
   └────────────► NotifierManager::dispatch(payload[]) ◄────────────┘
                     │  per message:
-                    │    topic  = config('notifier.topics.'.$payload->topicKey())
-                    │    KafkaProducer::produce(topic, key, json, headers)
-                    │    DeliveryLogStore::record(entry)   ← success AND failure
+                    │    topic  = config('notifier.topics.'.$payload->topicKey())  ──✗ LogicException (missing config key)
+                    │    json   = json_encode($payload->toArray())  ──✗ JsonException → Failed result + audit entry, produce skipped, loop continues
+                    │    KafkaProducer::produce(topic, key, json, headers)          (skipped → Skipped when disabled)
+                    │
+                    │  after the loop, once:
+                    │    KafkaProducer::flush()              ← only when enabled and payloads is non-empty
+                    │    DeliveryLogStore::record(entries)    ← single call with the whole batch, success AND failure
                     ▼
                  PublishResult { published[], failed[], skipped[] }
 ```
@@ -91,6 +96,7 @@ Notifier::publish($payload)            Notifier::publishAsync($payload, delay?)
 |---|---|
 | Contract violation (missing field, bad enum, empty channel list…) | `build()` throws `InvalidPayloadException` listing **all** violations. Nothing reaches Kafka. |
 | `ext-rdkafka` missing while `notifier.enabled = true` | `MissingRdKafkaException` on first produce attempt (lazy check, so the app boots fine without the extension when disabled). |
+| Payload not JSON-encodable (malformed UTF-8, INF/NAN) | **No exception escapes the loop.** Caught per message (`JSON_THROW_ON_ERROR`); that message gets status `failed` with the `JsonException` message and an audit row with payload `{}`. `produce()` is never called for it; the rest of the batch continues. |
 | Broker down / produce error | **No exception.** Failure captured per message, logged with status `failed`, surfaced in `PublishResult`. One bad message never aborts the rest of a batch. |
 | `notifier.enabled = false` | `NullProducer` bound; messages recorded as `skipped`; result reports it. Fallback delivery (e.g. admin's legacy path) is the app's decision, driven by `PublishResult` or by checking `Notifier::isEnabled()` first. |
 | Queued job exhausts retries | Standard Laravel failed-job handling; audit rows for the attempt exist with status `failed`. |

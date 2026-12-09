@@ -20,19 +20,32 @@ final class NotifierManager
 
     /** True when notifier.enabled and a real producer is bound. For app-side fallback decisions. */
     public function isEnabled(): bool;
+
+    /**
+     * Shared dispatch loop — publish(), publishBatch() and PublishNotificationJob::handle() all
+     * call this. Public because the job resolves it from the container; not meant to be called
+     * directly by app code (use publish()/publishBatch()/publishAsync() instead).
+     */
+    public function dispatch(array $payloads): PublishResult;   // list<Payload>
 }
 ```
 
 ### Internal dispatch (shared by all paths)
 
-For each payload, in order:
+`dispatch()` is the shared loop. For each payload, in order:
 
 1. Resolve topic: `config('notifier.topics.' . $payload->topicKey())` — missing key throws `LogicException` (config bug, not a runtime condition).
-2. `KafkaProducer::produce(topic, $payload->key(), json_encode($payload->toArray()), $payload->headers())`.
-3. Build a `MessageResult` (`published` on success, `failed` with error string, `skipped` when producer disabled).
-4. After the loop: single `KafkaProducer::flush()`, then `DeliveryLogStore::record()` with **all** entries (success and failure — see [logging.md](../logging.md)).
+2. `json_encode($payload->toArray(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)`. On `JsonException`, record a `Failed` result and a `LogEntry` (with `payloadJson: '{}'` and the exception message as the error) for that payload, then **continue to the next payload without calling `produce()`**.
+3. `KafkaProducer::produce(topic, $payload->key(), $json, $payload->headers())` — build a `MessageResult` (`published` on success, `failed` with error string, `skipped` without calling `produce()` when the producer is disabled).
 
-A produce failure never throws and never stops the loop. Order of payloads is preserved in results.
+After the loop, once for the whole batch:
+
+4. When the producer is enabled and `$payloads` is non-empty: a single `KafkaProducer::flush()`, logging a warning if messages are still pending afterward.
+5. One `DeliveryLogStore::record()` call with **all** entries (success and failure — see [logging.md](../logging.md)).
+
+Order of payloads is preserved in results.
+
+Broker/enqueue failures inside `produce()` never throw and never stop the loop — they're captured as a `Failed` `MessageResult`. The one exception: `MissingRdKafkaException` (producer enabled without `ext-rdkafka` installed) **does** propagate out of `dispatch()` and aborts it — it's a misconfiguration, the same class of failure as the missing-topic `LogicException` in step 1, not a per-message runtime condition.
 
 ## `Facades\Notifier`
 
@@ -46,12 +59,14 @@ Notifier::isEnabled();
 Notifier::fake();                 // binds Testing\NotifierFake — see testing.md
 ```
 
+After `fake()`, the facade also exposes `NotifierFake`'s assertion methods: `published()`, `assertPublished()`, `assertPublishedCount()`, `assertNothingPublished()`, `assertPublishedSync()`, `assertPublishedAsync()`. Full reference in [testing.md](../testing.md).
+
 ## `Jobs\PublishNotificationJob`
 
 - Properties: `list<Payload> $payloads` (payloads are serializable by design).
 - Queue: connection/queue/tries from `config('notifier.queue')` — defaults `null` connection (app default), queue `notifications`, `tries = 3`, `backoff = [10, 60, 300]`.
 - `handle(NotifierManager $manager)`: calls the manager's internal dispatch (same code path as `publish`). Retries re-produce **all** payloads of the job with the same `event_id`s — the consumer side is idempotent-keyed by `event_id`, and duplicate audit rows for retried attempts are acceptable (they share `event_id`, so they're groupable).
-- `failed(Throwable $e)`: log via the standard Laravel channel; audit rows already recorded per attempt.
+- `failed(Throwable $e)`: log via the standard Laravel channel. Audit rows exist for attempts whose dispatch loop completed; if `dispatch()` aborts mid-loop on a misconfiguration exception (`LogicException` / `MissingRdKafkaException`), that attempt records no entries — nothing was appended to `DeliveryLogStore` before the abort.
 
 ## Results — `Results\`
 
@@ -61,7 +76,7 @@ final readonly class MessageResult
     public Payload $payload;
     public string  $topic;
     public MessageStatus $status;      // enum: Published | Failed | Skipped
-    public ?string $error;             // producer error when Failed
+    public ?string $error;             // producer or JSON-encoding error when Failed
 }
 
 final readonly class PublishResult
@@ -72,7 +87,7 @@ final readonly class PublishResult
     public function published(): array;   // list<MessageResult>
     public function failed(): array;
     public function skipped(): array;
-    public function wasSkipped(): bool;   // true iff every message was skipped (producer disabled)
+    public function wasSkipped(): bool;   // true iff every message was skipped (producer disabled); false (not true) for an empty dispatch — asymmetric with allPublished(), which is vacuously true when empty
 }
 ```
 
@@ -85,7 +100,7 @@ Apps that need a fallback (e.g. admin's legacy path during migration) branch on 
   - `Contracts\KafkaProducer` → `Kafka\RdKafkaProducer` when `config('notifier.enabled')`, else `Kafka\NullProducer` (singleton either way).
   - `Contracts\DeliveryLogStore` → `Logging\EloquentLogStore` unless the app rebinds (see [logging.md](../logging.md)).
   - `NotifierManager` singleton; facade accessor `'schoolaid.notifier'`.
-- **No work in `boot()` beyond publishing** — no connection is opened at boot (fixes admin's connect-per-request problem; see [kafka.md](../kafka.md)).
+- **No work in `boot()` beyond loading migrations and registering publishable assets** — `loadMigrationsFrom()` runs unconditionally; `publishes()` (config, migrations) is registered only when running in console. No connection is opened at boot (fixes admin's connect-per-request problem; see [kafka.md](../kafka.md)).
 - Auto-discovered via `extra.laravel.providers` (same pattern as nadota).
 
 ## Usage patterns

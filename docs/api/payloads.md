@@ -30,7 +30,7 @@ interface Payload
 }
 ```
 
-Implementations are `final` + `readonly`, constructed **only** through their builder (constructor is private/internal). They must round-trip `serialize()`/`unserialize()` cleanly for the queued path.
+Implementations are `final` + `readonly`, constructed through their builder; the constructor is `public` for serialization but tagged `@internal` — treat the builder as the only supported entry point. They must round-trip `serialize()`/`unserialize()` cleanly for the queued path.
 
 ## Common builder behavior
 

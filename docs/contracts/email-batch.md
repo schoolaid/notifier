@@ -37,7 +37,7 @@ The Go email consumer **only runs when SMTP is configured** on the service (`SMT
 | `content` | string | ✓ | | Final HTML body |
 | `featured_image` | string\|null | | | URL |
 | `signature` | string | | | |
-| `attachments[]` | array | | ✓ (`[]`) | |
+| `attachments[]` | array | | | Key omitted from the JSON entirely when there are no attachments |
 | `attachments[].filename` | string | ✓ | | |
 | `attachments[].url` | string | ✓ | ✓ (entries with empty `url` rejected) | Signed URL |
 | `priority` | string | ✓ | ✓ (`"normal"`) | `Priority` enum |
